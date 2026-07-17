@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VITA-TEA — Portal de Observação dos Grupos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --turquoise:#1EB4B4;
+    --turquoise-deep:#147878;
+    --purple:#783C78;
+    --purple-deep:#4F274F;
+    --paper:#F5FAF9;
+    --paper-raised:#FFFFFF;
+    --ink:#232323;
+    --ink-soft:#5A5F5E;
+    --line:#DCE6E4;
+    --line-strong:#BFD0CD;
+
+    --f0-bg:#E0F4F4; --f0-text:#168787;
+    --f1-bg:#E3F0F2; --f1-text:#27707C;
+    --f2-bg:#E6ECF0; --f2-text:#385A70;
+    --f3-bg:#E9E8EE; --f3-text:#4A4465;
+    --f4-bg:#ECE4EC; --f4-text:#5A2D5A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 80px;}
+
+  header.hero{
+    padding:32px 20px 26px;
+    border-bottom:1px solid var(--line-strong);
+    margin-bottom:8px;
+    background:var(--paper-raised);
+  }
+  .hero-inner{max-width:760px;margin:0 auto;}
+  .brand-row{display:flex;align-items:center;gap:10px;margin-bottom:22px;}
+  .brand-row svg{flex-shrink:0;}
+  .brand-name{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:20px;
+    letter-spacing:.01em;
+    color:var(--ink);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--turquoise-deep);
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:28px;
+    line-height:1.24;
+    margin:0 0 14px;
+    color:var(--ink);
+  }
+  .hero p{
+    font-size:15.5px;
+    color:var(--ink-soft);
+    max-width:56ch;
+    margin:0 0 6px;
+  }
+  .hero-note{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    margin-top:18px;
+    padding:12px 14px;
+    background:var(--f0-bg);
+    border-radius:10px;
+    font-size:13.5px;
+    color:var(--f0-text);
+  }
+  .hero-note b{font-weight:600;}
+
+  .stats{
+    display:flex;
+    gap:22px;
+    margin-top:22px;
+    flex-wrap:wrap;
+  }
+  .stat{font-family:'IBM Plex Mono', monospace;}
+  .stat .n{font-size:20px;color:var(--purple-deep);font-weight:500;}
+  .stat .l{font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;}
+
+  .filters{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:var(--paper);
+    padding:16px 20px 14px;
+    border-bottom:1px solid var(--line-strong);
+  }
+  .filters-inner{max-width:760px;margin:0 auto;}
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+  .filter-row:last-child{margin-bottom:0;}
+  .filter-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+    width:100%;
+    margin-bottom:2px;
+  }
+  .chip{
+    font-family:'Inter', sans-serif;
+    font-size:13.5px;
+    padding:7px 13px;
+    border-radius:999px;
+    border:1px solid var(--line-strong);
+    background:var(--paper-raised);
+    color:var(--ink-soft);
+    cursor:pointer;
+    user-select:none;
+    transition:all .15s ease;
+  }
+  .chip:hover{border-color:var(--turquoise);}
+  .chip.active{
+    background:var(--purple);
+    border-color:var(--purple);
+    color:#fff;
+  }
+  .chip .dot{
+    display:inline-block;
+    width:8px;height:8px;
+    border-radius:50%;
+    margin-right:6px;
+    vertical-align:middle;
+  }
+  select{
+    font-family:'Inter', sans-serif;
+    font-size:13.5px;
+    padding:7px 10px;
+    border-radius:8px;
+    border:1px solid var(--line-strong);
+    background:var(--paper-raised);
+    color:var(--ink);
+    max-width:100%;
+  }
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .more-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--turquoise-deep);
+    background:var(--f0-bg);
+    border:none;
+    border-radius:999px;
+    cursor:pointer;
+    padding:6px 12px;
+  }
+  .reset-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--purple-deep);
+    background:none;
+    border:none;
+    cursor:pointer;
+    text-decoration:underline;
+    padding:6px 4px;
+  }
+  .advanced{display:none;}
+  .advanced.open{display:block;}
+
+  .timeline{margin-top:26px;position:relative;}
+  .timeline::before{
+    content:'';
+    position:absolute;
+    left:9px;
+    top:6px;
+    bottom:6px;
+    width:1px;
+    background:var(--line-strong);
+  }
+  .day-group{position:relative;padding-left:34px;margin-bottom:26px;}
+  .day-marker{
+    position:absolute;
+    left:0;top:2px;
+    width:19px;height:19px;
+    border-radius:50%;
+    background:var(--paper);
+    border:1.5px solid var(--ink-soft);
+  }
+  .day-marker.today-week{
+    border-color:var(--purple);
+    background:var(--f4-bg);
+  }
+  .day-heading{
+    font-family:'Poppins', sans-serif;
+    font-size:16.5px;
+    font-weight:600;
+    margin:0 0 3px;
+    color:var(--ink);
+  }
+  .day-sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    text-transform:capitalize;
+    margin-bottom:12px;
+  }
+
+  .card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:10px;
+  }
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:8px;
+  }
+  .badges{display:flex;gap:6px;flex-wrap:wrap;}
+  .badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    padding:3px 9px;
+    border-radius:999px;
+    font-weight:500;
+    white-space:nowrap;
+  }
+  .b-faixa-0{background:var(--f0-bg);color:var(--f0-text);}
+  .b-faixa-1{background:var(--f1-bg);color:var(--f1-text);}
+  .b-faixa-2{background:var(--f2-bg);color:var(--f2-text);}
+  .b-faixa-3{background:var(--f3-bg);color:var(--f3-text);}
+  .b-faixa-4{background:var(--f4-bg);color:var(--f4-text);}
+  .b-horario{background:var(--paper);color:var(--ink-soft);border:1px solid var(--line-strong);}
+  .momento-tag{
+    font-size:11.5px;
+    font-weight:500;
+    white-space:nowrap;
+    padding:3px 9px;
+    border-radius:999px;
+  }
+  .momento-treino{background:var(--f0-bg);color:var(--turquoise-deep);}
+  .momento-orientacao{background:var(--f4-bg);color:var(--purple-deep);}
+  .tema{
+    font-size:14.5px;
+    color:var(--ink);
+    margin:0 0 10px;
+    line-height:1.45;
+  }
+  .meta-row{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:0 0 10px;
+  }
+  .meta-row span{margin-right:4px;}
+  .card-bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .prof{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .join-btn{
+    font-family:'Inter', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    text-decoration:none;
+    color:#fff;
+    background:var(--turquoise);
+    padding:7px 14px;
+    border-radius:8px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    white-space:nowrap;
+  }
+  .join-btn:hover{background:var(--turquoise-deep);}
+
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-soft);
+  }
+  .empty-state .big{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:18px;
+    color:var(--ink);
+    margin-bottom:6px;
+  }
+
+  footer{
+    max-width:760px;margin:30px auto 0;padding:20px;
+    border-top:1px solid var(--line);
+    font-size:12.5px;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+
+  @media (max-width:480px){
+    h1{font-size:23px;}
+    .wrap{padding:0 14px 70px;}
+    header.hero{padding:24px 14px 20px;}
+    .filters{padding:14px 14px 12px;}
+  }
+
+  #gate{
+    position:fixed;
+    inset:0;
+    background:var(--paper);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  #gate-box{
+    max-width:340px;
+    width:100%;
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:28px 26px;
+    text-align:center;
+  }
+  #gate-box .brand-row{justify-content:center;margin-bottom:18px;}
+  #gate-box h2{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:17px;
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  #gate-box p{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin:0 0 18px;
+  }
+  #gate-input{
+    width:100%;
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid var(--line-strong);
+    background:var(--paper);
+    color:var(--ink);
+    text-align:center;
+    margin-bottom:10px;
+  }
+  #gate-error{
+    font-size:12.5px;
+    color:var(--purple-deep);
+    min-height:16px;
+    margin-bottom:10px;
+  }
+  #gate-btn{
+    width:100%;
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    font-weight:600;
+    color:#fff;
+    background:var(--turquoise);
+    border:none;
+    border-radius:8px;
+    padding:10px 14px;
+    cursor:pointer;
+  }
+  #gate-btn:hover{background:var(--turquoise-deep);}
+  #app{display:none;}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div id="gate-box">
+    <div class="brand-row">
+      <svg width="30" height="30" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 6h8a3 3 0 0 1 0 6 3 3 0 0 0 0 6h-8a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z" fill="#1EB4B4"/>
+        <path d="M26 14h8a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4h-8a3 3 0 0 1 0-6 3 3 0 0 0 0-6z" fill="none" stroke="#783C78" stroke-width="2.4"/>
+      </svg>
+      <span class="brand-name">VITA-TEA</span>
+    </div>
+    <h2>Acesso restrito</h2>
+    <p>Digite o código fornecido pela coordenação para abrir o portal de acompanhamento dos grupos.</p>
+    <input type="password" id="gate-input" placeholder="Código de acesso" autocomplete="off">
+    <div id="gate-error"></div>
+    <button id="gate-btn">Entrar</button>
+  </div>
+</div>
+
+<div id="app">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand-row">
+      <svg width="34" height="34" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 6h8a3 3 0 0 1 0 6 3 3 0 0 0 0 6h-8a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z" fill="#1EB4B4"/>
+        <path d="M26 14h8a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4h-8a3 3 0 0 1 0-6 3 3 0 0 0 0-6z" fill="none" stroke="#783C78" stroke-width="2.4"/>
+        <path d="M14 18h6a3 3 0 0 1 0 6 3 3 0 0 0 0 6h-6a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z" fill="#1EB4B4" opacity="0"/>
+      </svg>
+      <span class="brand-name">VITA-TEA</span>
+    </div>
+    <p class="eyebrow">Aprendizado por observação</p>
+    <h1>Portal de acompanhamento dos grupos</h1>
+    <p>Este calendário reúne todos os encontros dos grupos de capacitação para pais e cuidadores. Combine os filtros para encontrar a sessão certa e entre na sala pelo link, no horário do encontro.</p>
+    <div class="hero-note">
+      <span>&#9432;</span>
+      <span><b>Como participar:</b> observe o encontro do início ao fim. Ao final, registre suas observações e leve suas dúvidas e contribuições ao profissional responsável.</span>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<div class="filters">
+  <div class="filters-inner">
+    <div class="filter-row">
+      <div class="filter-label">Faixa etária</div>
+      <div id="faixaChips"></div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-label">Profissional</div>
+      <div id="profChips"></div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-label">Horário</div>
+      <div id="horarioChips"></div>
+    </div>
+
+    <div class="advanced" id="advancedPanel">
+      <div class="filter-row">
+        <div class="filter-label">Tipo de encontro</div>
+        <div id="momentoChips"></div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-label">Município</div>
+        <div id="municipioChips"></div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-label">Grupo / Unidade de saúde</div>
+        <select id="grupoSelect"><option value="">Todos os grupos</option></select>
+        <select id="unidadeSelect"><option value="">Todas as unidades</option></select>
+      </div>
+    </div>
+
+    <div class="filter-row toggle-row">
+      <button class="more-btn" id="moreBtn">mais filtros</button>
+      <button class="reset-btn" id="resetBtn">limpar filtros</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="timeline" id="timeline"></div>
+</div>
+
+<footer>VITA-TEA — Portal autoinstrucional de acompanhamento. Os links de acesso são os mesmos usados pelos profissionais responsáveis.</footer>
+
+</div>
+
+<script>
+const ACCESS_CODE = "VitaTEA@2026";
+
+function tryUnlock(){
+  const input = document.getElementById("gate-input");
+  const err = document.getElementById("gate-error");
+  if(input.value === ACCESS_CODE){
+    sessionStorage.setItem("vitatea_unlocked", "1");
+    document.getElementById("gate").style.display = "none";
+    document.getElementById("app").style.display = "block";
+  } else {
+    err.textContent = "Código incorreto. Tente novamente.";
+    input.value = "";
+    input.focus();
+  }
+}
+
+if(sessionStorage.getItem("vitatea_unlocked") === "1"){
+  document.getElementById("gate").style.display = "none";
+  document.getElementById("app").style.display = "block";
+} else {
+  document.getElementById("gate-btn").addEventListener("click", tryUnlock);
+  document.getElementById("gate-input").addEventListener("keydown", (ev)=>{
+    if(ev.key === "Enter") tryUnlock();
+  });
+}
+</script>
+
+<script>
+const EVENTS = [{"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-07-21", "horario": "09:00", "tema": "C 2.4 - A importância do brincar para a comunicação", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-07-21", "horario": "10:00", "tema": "E3.4 Independecia – Planejar e Executar passo para maior autonomia.", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/ceu-zshk-jwu", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-07-21", "horario": "11:00", "tema": "A2.1 - Comunicação no TEA", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yeo-qydg-yvm", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-07-21", "horario": "13:00", "tema": "B 3.3 - Rotina e previsibilidade – fortalecer o uso de rotinas visuais.", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/gag-cgio-rqm", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-07-21", "horario": "15:00", "tema": "C3.3 Flexibilidade Cognitiva — Adaptação a Mudanças", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/jpr-sknf-xso", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-07-23", "horario": "09:00", "tema": "C 2.4 - A importância do brincar para a comunicação", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-07-23", "horario": "10:00", "tema": "E3.4 Independecia – Planejar e Executar passo para maior autonomia.", "momento": "Orientação Parental", "link": "https://meet.google.com/bdh-efcq-wut", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-07-23", "horario": "11:00", "tema": "A2.1 - Comunicação no TEA", "momento": "Orientação Parental", "link": "https://meet.google.com/bkp-tbbc-ihq", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-07-23", "horario": "13:00", "tema": "B 3.3 - Rotina e previsibilidade – fortalecer o uso de rotinas visuais.", "momento": "Orientação Parental", "link": "https://meet.google.com/wgj-pkhg-rcd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-07-23", "horario": "15:00", "tema": "C3.3 Flexibilidade Cognitiva — Adaptação a Mudanças", "momento": "Orientação Parental", "link": "https://meet.google.com/nby-eorr-qfd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-07-27", "horario": "13:00", "tema": "D 3.1 - Flexibilidade Cognitiva", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-07-27", "horario": "15:00", "tema": "A4.1 - AVD Básicas", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/fea-wpjx-wuc", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-07-27", "horario": "15:00", "tema": "E 3.2 - FlexibilidadeCognitiva - CompreendereDesenvolver Adaptação a Mudanças", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/eji-kove-xfh", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-07-28", "horario": "09:00", "tema": "C 3.1 - Autorregulação e Controle Inibitório", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-07-28", "horario": "10:00", "tema": "E 5.1 - AtençãoeMemória - Técnicas deEstudo para GrandeVolumedeInformações", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/ceu-zshk-jwu", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-07-28", "horario": "11:00", "tema": "A 2.2 - A importância do brincar para a comunicação", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yeo-qydg-yvm", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-07-28", "horario": "13:00", "tema": "B4.1 - Atividades de Vida Diária - Aumentar a Independência nas AVD", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/gag-cgio-rqm", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-07-28", "horario": "15:00", "tema": "C 4.1 Atividades de Vida Diária — Independência em AVD Mais Complexas", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/jpr-sknf-xso", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-07-28", "horario": "15:00", "tema": "A4.1 - AVD Básicas", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-07-28", "horario": "15:00", "tema": "E 3.2 - FlexibilidadeCognitiva - CompreendereDesenvolver Adaptação a Mudanças", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-07-30", "horario": "09:00", "tema": "C 3.1 - Autorregulação e Controle Inibitório", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-07-30", "horario": "10:00", "tema": "E 5.1 - AtençãoeMemória - Técnicas deEstudo para GrandeVolumedeInformações", "momento": "Orientação Parental", "link": "https://meet.google.com/bdh-efcq-wut", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-07-30", "horario": "11:00", "tema": "A 2.2 - A importância do brincar para a comunicação", "momento": "Orientação Parental", "link": "https://meet.google.com/bkp-tbbc-ihq", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-07-30", "horario": "13:00", "tema": "D 3.1 - Flexibilidade Cognitiva", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-07-30", "horario": "13:00", "tema": "B4.1 - Atividades de Vida Diária - Aumentar a Independência nas AVD", "momento": "Orientação Parental", "link": "https://meet.google.com/wgj-pkhg-rcd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-07-30", "horario": "15:00", "tema": "C 4.1 Atividades de Vida Diária — Independência em AVD Mais Complexas", "momento": "Orientação Parental", "link": "https://meet.google.com/nby-eorr-qfd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-08-03", "horario": "13:00", "tema": "D3.2 - Frustração e Decepção", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-08-03", "horario": "15:00", "tema": "A5.1 - Habilidades Cognitivas e TEA", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/fea-wpjx-wuc", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-08-03", "horario": "15:00", "tema": "E 3.3 - Comportamentos RepetitivoseRedes Sociais - Uso ConscienteeSeguro", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/eji-kove-xfh", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-08-04", "horario": "09:00", "tema": "C 3.2 - Frustração e Erro", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-08-04", "horario": "10:00", "tema": "E 5.2 - EstudoseOrganização Pessoal - Autonomia Acadêmica", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/ceu-zshk-jwu", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-08-04", "horario": "11:00", "tema": "A 2.3 - Aspectos Gerais da Comunicação", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yeo-qydg-yvm", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-08-04", "horario": "13:00", "tema": "B5.1 - Atenção e Concentração - Aumentar o Tempo de Atenção em Atividades", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/gag-cgio-rqm", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-08-04", "horario": "15:00", "tema": "C 5.1 Habilidades Cognitivas — Pontos Fortes e Aprendizagem", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/jpr-sknf-xso", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-08-04", "horario": "15:00", "tema": "A5.1 - Habilidades Cognitivas e TEA", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-08-04", "horario": "15:00", "tema": "E 3.3 - Comportamentos RepetitivoseRedes Sociais - Uso ConscienteeSeguro", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-08-06", "horario": "09:00", "tema": "C 3.2 - Frustração e Erro", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-08-06", "horario": "10:00", "tema": "E 5.2 - EstudoseOrganização Pessoal - Autonomia Acadêmica", "momento": "Orientação Parental", "link": "https://meet.google.com/bdh-efcq-wut", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-08-06", "horario": "11:00", "tema": "A 2.3 - Aspectos Gerais da Comunicação", "momento": "Orientação Parental", "link": "https://meet.google.com/bkp-tbbc-ihq", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-08-06", "horario": "13:00", "tema": "D3.2 - Frustração e Decepção", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-08-06", "horario": "13:00", "tema": "B5.1 - Atenção e Concentração - Aumentar o Tempo de Atenção em Atividades", "momento": "Orientação Parental", "link": "https://meet.google.com/wgj-pkhg-rcd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-08-06", "horario": "15:00", "tema": "C 5.1 Habilidades Cognitivas — Pontos Fortes e Aprendizagem", "momento": "Orientação Parental", "link": "https://meet.google.com/nby-eorr-qfd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-08-10", "horario": "13:00", "tema": "D5.1 - Habilidades Cognitivas", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-08-10", "horario": "15:00", "tema": "A5.2 - Brincar Funcional e Funções Executivas", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/fea-wpjx-wuc", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-08-10", "horario": "15:00", "tema": "E 3.4 - Independência - PlanejareExecutar Passos para Maior Autonomia", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/eji-kove-xfh", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-08-11", "horario": "09:00", "tema": "C 3.3 - Flexibilidade Cognitiva", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-08-11", "horario": "10:00", "tema": "E 5.3 - Identidade- Construir uma Noção Clara deSi Mesmo", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/ceu-zshk-jwu", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-08-11", "horario": "11:00", "tema": "A 2.4 - Primeiras Formas de Comunicação Intencional", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yeo-qydg-yvm", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-08-11", "horario": "13:00", "tema": "B5.2 - Atenção e Memória - Trabalhar de Forma Lúdica", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/gag-cgio-rqm", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-08-11", "horario": "15:00", "tema": "C 5.2 Generalização — Transferir Habilidades para Diferentes Contextos", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/jpr-sknf-xso", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-08-11", "horario": "15:00", "tema": "A5.2 - Brincar Funcional e Funções Executivas", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-08-11", "horario": "15:00", "tema": "E 3.4 - Independência - PlanejareExecutar Passos para Maior Autonomia", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-08-13", "horario": "09:00", "tema": "C 3.3 - Flexibilidade Cognitiva", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-08-13", "horario": "10:00", "tema": "E 5.3 - Identidade- Construir uma Noção Clara deSi Mesmo", "momento": "Orientação Parental", "link": "https://meet.google.com/bdh-efcq-wut", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-08-13", "horario": "11:00", "tema": "A 2.4 - Primeiras Formas de Comunicação Intencional", "momento": "Orientação Parental", "link": "https://meet.google.com/bkp-tbbc-ihq", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-08-13", "horario": "13:00", "tema": "D5.1 - Habilidades Cognitivas", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-08-13", "horario": "13:00", "tema": "B5.2 - Atenção e Memória - Trabalhar de Forma Lúdica", "momento": "Orientação Parental", "link": "https://meet.google.com/wgj-pkhg-rcd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-08-13", "horario": "15:00", "tema": "C 5.2 Generalização — Transferir Habilidades para Diferentes Contextos", "momento": "Orientação Parental", "link": "https://meet.google.com/nby-eorr-qfd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-08-17", "horario": "13:00", "tema": "D5.2 - Atenção e Memória", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-08-17", "horario": "15:00", "tema": "A5.3 - Imitação -Habilidadedeimitaraçõese sons", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/fea-wpjx-wuc", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-08-17", "horario": "15:00", "tema": "E 5.1 - AtençãoeMemória - Técnicas deEstudo para GrandeVolumedeInformações", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/eji-kove-xfh", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-08-18", "horario": "09:00", "tema": "C 4.1 - Atividades de Vida Diária", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-08-18", "horario": "10:00", "tema": "E 5.4 - Tomada deDecisão - Ponderar Riscos, BenefícioseValores", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/ceu-zshk-jwu", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-08-18", "horario": "11:00", "tema": "A 3.1 - Regulação Emocional e Corregulação", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yeo-qydg-yvm", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-08-18", "horario": "13:00", "tema": "B5.3 - Funções Executivas - Planejamento, Organização, Controle Inibitório e Flexibilidade", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/gag-cgio-rqm", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-08-18", "horario": "15:00", "tema": "C 5.3 Organização — Autonomia com Materiais Pessoais", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/jpr-sknf-xso", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-08-18", "horario": "15:00", "tema": "A5.3 - Imitação -Habilidadedeimitaraçõese sons", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-08-18", "horario": "15:00", "tema": "E 5.1 - AtençãoeMemória - Técnicas deEstudo para GrandeVolumedeInformações", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-08-20", "horario": "09:00", "tema": "C 4.1 - Atividades de Vida Diária", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-08-20", "horario": "10:00", "tema": "E 5.4 - Tomada deDecisão - Ponderar Riscos, BenefícioseValores", "momento": "Orientação Parental", "link": "https://meet.google.com/bdh-efcq-wut", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-08-20", "horario": "11:00", "tema": "A 3.1 - Regulação Emocional e Corregulação", "momento": "Orientação Parental", "link": "https://meet.google.com/bkp-tbbc-ihq", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-08-20", "horario": "13:00", "tema": "D5.2 - Atenção e Memória", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-08-20", "horario": "13:00", "tema": "B5.3 - Funções Executivas - Planejamento, Organização, Controle Inibitório e Flexibilidade", "momento": "Orientação Parental", "link": "https://meet.google.com/wgj-pkhg-rcd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-08-20", "horario": "15:00", "tema": "C 5.3 Organização — Autonomia com Materiais Pessoais", "momento": "Orientação Parental", "link": "https://meet.google.com/nby-eorr-qfd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-08-24", "horario": "13:00", "tema": "D 5.3 - Planejamento", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-08-24", "horario": "15:00", "tema": "A5.4 - Percepção,RaciocínioeProcessamento", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/fea-wpjx-wuc", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-08-24", "horario": "15:00", "tema": "E 5.2 - EstudoseOrganização Pessoal - Autonomia Acadêmica", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/eji-kove-xfh", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-08-25", "horario": "09:00", "tema": "C 5.1 - Habilidades Cognitivas", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-08-25", "horario": "10:00", "tema": "E 5.5 - Generalização - Aplicar Habilidadesem Contextos da Vida Real", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/ceu-zshk-jwu", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-08-25", "horario": "11:00", "tema": "A 3.2 - Rotinas e Previsibilidade", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yeo-qydg-yvm", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-08-25", "horario": "13:00", "tema": "B5.4 - Pré-Acadêmico - Preparar para a Entrada na Escola", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/gag-cgio-rqm", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-08-25", "horario": "15:00", "tema": "C 5.4 Planejamento e Responsabilidade — Sequenciamento e Autonomia", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/jpr-sknf-xso", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-08-25", "horario": "15:00", "tema": "A5.4 - Percepção,RaciocínioeProcessamento", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-08-25", "horario": "15:00", "tema": "E 5.2 - EstudoseOrganização Pessoal - Autonomia Acadêmica", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-08-27", "horario": "09:00", "tema": "C 5.1 - Habilidades Cognitivas", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-08-27", "horario": "10:00", "tema": "E 5.5 - Generalização - Aplicar Habilidadesem Contextos da Vida Real", "momento": "Orientação Parental", "link": "https://meet.google.com/bdh-efcq-wut", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-08-27", "horario": "11:00", "tema": "A 3.2 - Rotinas e Previsibilidade", "momento": "Orientação Parental", "link": "https://meet.google.com/bkp-tbbc-ihq", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-08-27", "horario": "13:00", "tema": "D 5.3 - Planejamento", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-08-27", "horario": "13:00", "tema": "B5.4 - Pré-Acadêmico - Preparar para a Entrada na Escola", "momento": "Orientação Parental", "link": "https://meet.google.com/wgj-pkhg-rcd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-08-27", "horario": "15:00", "tema": "C 5.4 Planejamento e Responsabilidade — Sequenciamento e Autonomia", "momento": "Orientação Parental", "link": "https://meet.google.com/nby-eorr-qfd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-08-31", "horario": "13:00", "tema": "D 5.4 - Responsabilidade", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-08-31", "horario": "15:00", "tema": "A6.1 - Seletividade alimentar e Nutrição", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/fea-wpjx-wuc", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-08-31", "horario": "15:00", "tema": "E 5.3 - Identidade- Construir uma Noção Clara deSi Mesmo", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/eji-kove-xfh", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-09-01", "horario": "09:00", "tema": "C 5.2 - Generalização", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-09-01", "horario": "10:00", "tema": "E 6.1 - Nutrição - PlanejamentoePreparo das Refeições", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/ceu-zshk-jwu", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-09-01", "horario": "11:00", "tema": "A 4.1 - AVD Básicas", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yeo-qydg-yvm", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-09-01", "horario": "13:00", "tema": "B6.1 - Nutrição e Alimentação - Promover Hábitos Alimentares Saudáveis", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/gag-cgio-rqm", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-09-01", "horario": "15:00", "tema": "C 5.5 Resolução de Problemas — Soluções para Problemas do Cotidiano", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/jpr-sknf-xso", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-09-01", "horario": "15:00", "tema": "A6.1 - Seletividade alimentar e Nutrição", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-09-01", "horario": "15:00", "tema": "E 5.3 - Identidade- Construir uma Noção Clara deSi Mesmo", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-09-03", "horario": "09:00", "tema": "C 5.2 - Generalização", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-09-03", "horario": "10:00", "tema": "E 6.1 - Nutrição - PlanejamentoePreparo das Refeições", "momento": "Orientação Parental", "link": "https://meet.google.com/bdh-efcq-wut", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-09-03", "horario": "11:00", "tema": "A 4.1 - AVD Básicas", "momento": "Orientação Parental", "link": "https://meet.google.com/bkp-tbbc-ihq", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-09-03", "horario": "13:00", "tema": "D 5.4 - Responsabilidade", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-09-03", "horario": "13:00", "tema": "B6.1 - Nutrição e Alimentação - Promover Hábitos Alimentares Saudáveis", "momento": "Orientação Parental", "link": "https://meet.google.com/wgj-pkhg-rcd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-09-03", "horario": "15:00", "tema": "C 5.5 Resolução de Problemas — Soluções para Problemas do Cotidiano", "momento": "Orientação Parental", "link": "https://meet.google.com/nby-eorr-qfd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-09-08", "horario": "09:00", "tema": "C 5.3 - Organização", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-09-08", "horario": "10:00", "tema": "E 7.1 - Autocuidado - SaúdeFísicaeMental na Adolescência", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/ceu-zshk-jwu", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-09-08", "horario": "11:00", "tema": "A 5.1 - Habilidades Cognitivas e TEA", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yeo-qydg-yvm", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-09-08", "horario": "13:00", "tema": "B6.2 - Seletividade Alimentar e Desafios Sensoriais", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/gag-cgio-rqm", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-09-08", "horario": "15:00", "tema": "C 5.6 Percepção, Raciocínio e Velocidade de Processamento", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/jpr-sknf-xso", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-09-08", "horario": "15:00", "tema": "A7.1 - Brincar Simbólico", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-09-08", "horario": "15:00", "tema": "E 5.4 - Tomada deDecisão - Ponderar Riscos, BenefícioseValores", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-09-10", "horario": "09:00", "tema": "C 5.3 - Organização", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-09-10", "horario": "10:00", "tema": "E 7.1 - Autocuidado - SaúdeFísicaeMental na Adolescência", "momento": "Orientação Parental", "link": "https://meet.google.com/bdh-efcq-wut", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-09-10", "horario": "11:00", "tema": "A 5.1 - Habilidades Cognitivas e TEA", "momento": "Orientação Parental", "link": "https://meet.google.com/bkp-tbbc-ihq", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-09-10", "horario": "13:00", "tema": "D5.5 - Responsabilidade", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-09-10", "horario": "13:00", "tema": "B6.2 - Seletividade Alimentar e Desafios Sensoriais", "momento": "Orientação Parental", "link": "https://meet.google.com/wgj-pkhg-rcd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-09-10", "horario": "15:00", "tema": "C 5.6 Percepção, Raciocínio e Velocidade de Processamento", "momento": "Orientação Parental", "link": "https://meet.google.com/nby-eorr-qfd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-09-14", "horario": "13:00", "tema": "D5.6 - Tecnologia", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-09-14", "horario": "15:00", "tema": "A7.2 - OrganizaçãoSensorial", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/fea-wpjx-wuc", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-09-14", "horario": "15:00", "tema": "E 5.5 - Generalização - Aplicar Habilidadesem Contextos da Vida Real", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/eji-kove-xfh", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-09-15", "horario": "09:00", "tema": "C 5.4 - Planejamento e Responsabilidade", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-09-15", "horario": "10:00", "tema": "E 7.2 - ConsciênciaEmocional - Conectar Pensamentos, SentimentoseComportamentos", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/ceu-zshk-jwu", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-09-15", "horario": "11:00", "tema": "A 5.2 - Brincar Funcional e Funções Executivas", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yeo-qydg-yvm", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-09-15", "horario": "13:00", "tema": "B7.1 - Brincar Simbólico Expandido - Faz de Conta Mais Elaborado", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/gag-cgio-rqm", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-09-15", "horario": "15:00", "tema": "C 6.1 Nutrição e Alimentação — Educação Nutricional e Experimentação", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/jpr-sknf-xso", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-09-15", "horario": "15:00", "tema": "A7.2 - OrganizaçãoSensorial", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-09-15", "horario": "15:00", "tema": "E 5.5 - Generalização - Aplicar Habilidadesem Contextos da Vida Real", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-09-17", "horario": "09:00", "tema": "C 5.4 - Planejamento e Responsabilidade", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-09-17", "horario": "10:00", "tema": "E 7.2 - ConsciênciaEmocional - Conectar Pensamentos, SentimentoseComportamentos", "momento": "Orientação Parental", "link": "https://meet.google.com/bdh-efcq-wut", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-09-17", "horario": "11:00", "tema": "A 5.2 - Brincar Funcional e Funções Executivas", "momento": "Orientação Parental", "link": "https://meet.google.com/bkp-tbbc-ihq", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-09-17", "horario": "13:00", "tema": "D5.6 - Tecnologia", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-09-17", "horario": "13:00", "tema": "B7.1 - Brincar Simbólico Expandido - Faz de Conta Mais Elaborado", "momento": "Orientação Parental", "link": "https://meet.google.com/wgj-pkhg-rcd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-09-17", "horario": "15:00", "tema": "C 6.1 Nutrição e Alimentação — Educação Nutricional e Experimentação", "momento": "Orientação Parental", "link": "https://meet.google.com/nby-eorr-qfd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-09-21", "horario": "13:00", "tema": "D6.1 - Alimentação como Prática Social", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-09-21", "horario": "15:00", "tema": "A7.3 - Sono - Rotina de Sono Saudável", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/fea-wpjx-wuc", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-09-21", "horario": "15:00", "tema": "E 6.1 - Nutrição - PlanejamentoePreparo das Refeições", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/eji-kove-xfh", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-09-22", "horario": "09:00", "tema": "C 5.5 - Resolução de Problemas", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-09-22", "horario": "10:00", "tema": "E 7.3 - IntegraçãoeFechamento - A Transição para a Vida Adulta Começa Aqui", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/ceu-zshk-jwu", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-09-22", "horario": "11:00", "tema": "A 5.3 - Imitação - Habilidade de imitar ações e sons", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yeo-qydg-yvm", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-09-22", "horario": "13:00", "tema": "B7.2 - Emoções Básicas - Identificar e Nomear Emoções", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/gag-cgio-rqm", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-09-22", "horario": "15:00", "tema": "C 7.1 Autoconhecimento Emocional — Identificar e Nomear Emoções", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/jpr-sknf-xso", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-09-22", "horario": "15:00", "tema": "A7.3 - Sono - Rotina de Sono Saudável", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-09-22", "horario": "15:00", "tema": "E 6.1 - Nutrição - PlanejamentoePreparo das Refeições", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-09-24", "horario": "09:00", "tema": "C 5.5 - Resolução de Problemas", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-09-24", "horario": "10:00", "tema": "E 7.3 - IntegraçãoeFechamento - A Transição para a Vida Adulta Começa Aqui", "momento": "Orientação Parental", "link": "https://meet.google.com/bdh-efcq-wut", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-09-24", "horario": "11:00", "tema": "A 5.3 - Imitação - Habilidade de imitar ações e sons", "momento": "Orientação Parental", "link": "https://meet.google.com/bkp-tbbc-ihq", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-09-24", "horario": "13:00", "tema": "D6.1 - Alimentação como Prática Social", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-09-24", "horario": "13:00", "tema": "B7.2 - Emoções Básicas - Identificar e Nomear Emoções", "momento": "Orientação Parental", "link": "https://meet.google.com/wgj-pkhg-rcd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-09-24", "horario": "15:00", "tema": "C 7.1 Autoconhecimento Emocional — Identificar e Nomear Emoções", "momento": "Orientação Parental", "link": "https://meet.google.com/nby-eorr-qfd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-09-28", "horario": "13:00", "tema": "D6.2 - Autonomia Alimentar", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-09-28", "horario": "15:00", "tema": "A7.3 - Sono - Rotina de Sono Saudável", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/fea-wpjx-wuc", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-09-28", "horario": "15:00", "tema": "E 7.1 - Autocuidado - SaúdeFísicaeMental na Adolescência", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/eji-kove-xfh", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-09-29", "horario": "09:00", "tema": "C 5.6 - Percepção, Raciocínio e Velocidade de Processamento", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-09-29", "horario": "10:00", "tema": "E 7.3 - IntegraçãoeFechamento - A Transição para a Vida Adulta Começa Aqui", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/ceu-zshk-jwu", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-09-29", "horario": "11:00", "tema": "A 5.4 - Percepção, Raciocínio e Processamento", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yeo-qydg-yvm", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-09-29", "horario": "13:00", "tema": "B7.2 - Emoções Básicas - Identificar e Nomear Emoções", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/gag-cgio-rqm", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-09-29", "horario": "15:00", "tema": "C 7.1 Autoconhecimento Emocional — Identificar e Nomear Emoções", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/jpr-sknf-xso", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-09-29", "horario": "15:00", "tema": "A7.3 - Sono - Rotina de Sono Saudável", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-09-29", "horario": "15:00", "tema": "E 7.1 - Autocuidado - SaúdeFísicaeMental na Adolescência", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-10-01", "horario": "09:00", "tema": "C 5.6 - Percepção, Raciocínio e Velocidade de Processamento", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-10-01", "horario": "10:00", "tema": "E 7.3 - IntegraçãoeFechamento - A Transição para a Vida Adulta Começa Aqui", "momento": "Orientação Parental", "link": "https://meet.google.com/bdh-efcq-wut", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-10-01", "horario": "11:00", "tema": "A 5.4 - Percepção, Raciocínio e Processamento", "momento": "Orientação Parental", "link": "https://meet.google.com/bkp-tbbc-ihq", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-10-01", "horario": "13:00", "tema": "D6.2 - Autonomia Alimentar", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-10-01", "horario": "13:00", "tema": "B7.2 - Emoções Básicas - Identificar e Nomear Emoções", "momento": "Orientação Parental", "link": "https://meet.google.com/wgj-pkhg-rcd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-10-01", "horario": "15:00", "tema": "C 7.1 Autoconhecimento Emocional — Identificar e Nomear Emoções", "momento": "Orientação Parental", "link": "https://meet.google.com/nby-eorr-qfd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-10-05", "horario": "13:00", "tema": "D6.3 - Seletividade Alimentar", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-10-05", "horario": "15:00", "tema": "A7.3 - Sono - Rotina de Sono Saudável", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/fea-wpjx-wuc", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-10-05", "horario": "15:00", "tema": "E 7.2 - ConsciênciaEmocional - Conectar Pensamentos, SentimentoseComportamentos", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/eji-kove-xfh", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-10-06", "horario": "09:00", "tema": "C 6.1 - Nutrição e Alimentação", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-10-06", "horario": "10:00", "tema": "E 7.3 - IntegraçãoeFechamento - A Transição para a Vida Adulta Começa Aqui", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/ceu-zshk-jwu", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-10-06", "horario": "11:00", "tema": "A 6.1 - Seletividade alimentar e Nutrição", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yeo-qydg-yvm", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-10-06", "horario": "13:00", "tema": "B7.2 - Emoções Básicas - Identificar e Nomear Emoções", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/gag-cgio-rqm", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-10-06", "horario": "15:00", "tema": "C 7.1 Autoconhecimento Emocional — Identificar e Nomear Emoções", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/jpr-sknf-xso", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-10-06", "horario": "15:00", "tema": "A7.3 - Sono - Rotina de Sono Saudável", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-10-06", "horario": "15:00", "tema": "E 7.2 - ConsciênciaEmocional - Conectar Pensamentos, SentimentoseComportamentos", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-10-08", "horario": "09:00", "tema": "C 6.1 - Nutrição e Alimentação", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 33", "faixa": "13 a 15 anos", "data": "2026-10-08", "horario": "10:00", "tema": "E 7.3 - IntegraçãoeFechamento - A Transição para a Vida Adulta Começa Aqui", "momento": "Orientação Parental", "link": "https://meet.google.com/bdh-efcq-wut", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004836 + UBS MANOEL TELES; 6964567 + UBS BRISA DO LAGO; 2005336 + UBS CAPIM; 7157894 + UBS ARNON DE MELO", "municipio": "Arapiraca - AL", "unidades": ["UBS MANOEL TELES", "UBS BRISA DO LAGO", "UBS CAPIM", "UBS ARNON DE MELO"]}, {"grupo": "Grupo 4", "faixa": "1 a 3 anos", "data": "2026-10-08", "horario": "11:00", "tema": "A 6.1 - Seletividade alimentar e Nutrição", "momento": "Orientação Parental", "link": "https://meet.google.com/bkp-tbbc-ihq", "profissional": "Rebeka Ferreira (TO)", "unidade": "2005085 + UBS PLANALTO; 2005336 + UBS CAPIM; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS CAPIM", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-10-08", "horario": "13:00", "tema": "D6.3 - Seletividade Alimentar", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 7", "faixa": "3 a 5 anos", "data": "2026-10-08", "horario": "13:00", "tema": "B7.2 - Emoções Básicas - Identificar e Nomear Emoções", "momento": "Orientação Parental", "link": "https://meet.google.com/wgj-pkhg-rcd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2005085 + UBS PLANALTO; 7157894 + UBS ARNON DE MELO; 5753198 + UBS JARDIM DAS PAINEIRAS.", "municipio": "Arapiraca - AL", "unidades": ["UBS PLANALTO", "UBS ARNON DE MELO", "UBS JARDIM DAS PAINEIRAS"]}, {"grupo": "Grupo 27", "faixa": "6 a 8 anos", "data": "2026-10-08", "horario": "15:00", "tema": "C 7.1 Autoconhecimento Emocional — Identificar e Nomear Emoções", "momento": "Orientação Parental", "link": "https://meet.google.com/nby-eorr-qfd", "profissional": "Carolina Marques (Psicóloga)", "unidade": "2004828 + UBS CANAFISTULA; 6964567 + UBS BRISA DO LAGO; 2005301 + UBS CACIMBAS; 2004798 + III CENTRO DE SAUDE", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAFISTULA", "UBS BRISA DO LAGO", "UBS CACIMBAS", "III CENTRO DE SAUDE"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-10-13", "horario": "09:00", "tema": "C 7.1 - Autoconhecimento Emocional", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/yxu-dvxj-xsa", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-10-13", "horario": "15:00", "tema": "A7.3 - Sono - Rotina de Sono Saudável", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-10-13", "horario": "15:00", "tema": "E 7.3 - IntegraçãoeFechamento - A Transição para a Vida Adulta Começa Aqui", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 19", "faixa": "6 a 8 anos", "data": "2026-10-15", "horario": "09:00", "tema": "C 7.1 - Autoconhecimento Emocional", "momento": "Orientação Parental", "link": "https://meet.google.com/hmv-qfhi-dtu", "profissional": "Rebeka Ferreira (TO)", "unidade": "2004844 + UBS CANAA; 2004828 + UBS CANAFISTULA", "municipio": "Arapiraca - AL", "unidades": ["UBS CANAA", "UBS CANAFISTULA"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-10-15", "horario": "13:00", "tema": "D 7.1 - Autoconhecimento Emocional", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-10-19", "horario": "13:00", "tema": "D 7.1 - Autoconhecimento Emocional", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-10-19", "horario": "15:00", "tema": "A7.3 - Sono - Rotina de Sono Saudável", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/fea-wpjx-wuc", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-10-19", "horario": "15:00", "tema": "E 7.3 - IntegraçãoeFechamento - A Transição para a Vida Adulta Começa Aqui", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/eji-kove-xfh", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-10-20", "horario": "15:00", "tema": "A7.3 - Sono - Rotina de Sono Saudável", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-10-20", "horario": "15:00", "tema": "E 7.3 - IntegraçãoeFechamento - A Transição para a Vida Adulta Começa Aqui", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-10-22", "horario": "13:00", "tema": "D 7.1 - Autoconhecimento Emocional", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-10-26", "horario": "13:00", "tema": "D 7.1 - Autoconhecimento Emocional", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-10-26", "horario": "15:00", "tema": "A7.3 - Sono - Rotina de Sono Saudável", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/fea-wpjx-wuc", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-10-26", "horario": "15:00", "tema": "E 7.3 - IntegraçãoeFechamento - A Transição para a Vida Adulta Começa Aqui", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/eji-kove-xfh", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 37", "faixa": "1 a 3 anos", "data": "2026-10-27", "horario": "15:00", "tema": "A7.3 - Sono - Rotina de Sono Saudável", "momento": "Orientação Parental", "link": "https://meet.google.com/mkm-xsfx-zmx", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "9674217 + UBS MARIA APARECIDA LISBOA", "municipio": "Delmiro Gouveia - AL", "unidades": ["UBS MARIA APARECIDA LISBOA"]}, {"grupo": "Grupo 59", "faixa": "13 a 15 anos", "data": "2026-10-27", "horario": "15:00", "tema": "E 7.3 - IntegraçãoeFechamento - A Transição para a Vida Adulta Começa Aqui", "momento": "Orientação Parental", "link": "https://meet.google.com/sru-mxvb-kge", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "0495689 + USA DELMIRO GOUVEIA; 6603459 + ESF EURIDICE MIRANDA MOREIRA; 2009099 + UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA", "municipio": "Delmiro Gouveia - AL", "unidades": ["USA DELMIRO GOUVEIA", "ESF EURIDICE MIRANDA MOREIRA", "UNIDADE BASICA DE SAUDE ANGELITA OLIVEIRA SOUZA"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-10-29", "horario": "13:00", "tema": "D 7.1 - Autoconhecimento Emocional", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-11-05", "horario": "13:00", "tema": "D 7.1 - Autoconhecimento Emocional", "momento": "Orientação Parental", "link": "https://meet.google.com/brn-wqrt-das", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}, {"grupo": "Grupo 57", "faixa": "9 a 12 anos", "data": "2026-11-09", "horario": "13:00", "tema": "D 7.1 - Autoconhecimento Emocional", "momento": "Treinamento de Habilidades", "link": "https://meet.google.com/req-atip-hdw", "profissional": "Thuanny Sousa (Psicóloga)", "unidade": "6603459 + ESF EURIDICE MIRANDA MOREIRA", "municipio": "Delmiro Gouveia - AL", "unidades": ["ESF EURIDICE MIRANDA MOREIRA"]}];
+
+const faixaOrder = ["1 a 3 anos","3 a 5 anos","6 a 8 anos","9 a 12 anos","13 a 15 anos"];
+const faixaClass = {
+  "1 a 3 anos":"b-faixa-0",
+  "3 a 5 anos":"b-faixa-1",
+  "6 a 8 anos":"b-faixa-2",
+  "9 a 12 anos":"b-faixa-3",
+  "13 a 15 anos":"b-faixa-4"
+};
+const faixaDot = {
+  "1 a 3 anos":"#1EB4B4",
+  "3 a 5 anos":"#3496A5",
+  "6 a 8 anos":"#4B7896",
+  "9 a 12 anos":"#625A87",
+  "13 a 15 anos":"#783C78"
+};
+
+function momentoClass(m){
+  return m === 'Treinamento de Habilidades' ? 'momento-treino' : 'momento-orientacao';
+}
+
+const profissionais = [...new Set(EVENTS.map(e=>e.profissional))].sort();
+const momentos = [...new Set(EVENTS.map(e=>e.momento))];
+const grupos = [...new Set(EVENTS.map(e=>e.grupo))].sort((a,b)=>{
+  return parseInt(a.replace(/\D/g,'')) - parseInt(b.replace(/\D/g,''));
+});
+const municipios = [...new Set(EVENTS.map(e=>e.municipio))].sort();
+const horarios = [...new Set(EVENTS.map(e=>e.horario))].filter(Boolean).sort();
+const unidades = [...new Set(EVENTS.flatMap(e=>e.unidades||[]))].sort();
+
+let state = { faixa:null, prof:null, momento:null, grupo:"", municipio:null, horario:null, unidade:"" };
+
+function buildChips(containerId, items, key, colorFn){
+  const el = document.getElementById(containerId);
+  el.innerHTML = items.map(item=>{
+    const dot = colorFn ? `<span class="dot" style="background:${colorFn(item)}"></span>` : "";
+    return `<button class="chip" data-key="${key}" data-val="${item}">${dot}${item}</button>`;
+  }).join("");
+}
+
+buildChips("faixaChips", faixaOrder, "faixa", f=>faixaDot[f]);
+buildChips("profChips", profissionais, "prof");
+buildChips("horarioChips", horarios, "horario");
+buildChips("momentoChips", momentos, "momento");
+buildChips("municipioChips", municipios, "municipio");
+
+const grupoSelect = document.getElementById("grupoSelect");
+grupos.forEach(g=>{
+  const opt = document.createElement("option");
+  opt.value = g; opt.textContent = g;
+  grupoSelect.appendChild(opt);
+});
+grupoSelect.addEventListener("change", ()=>{ state.grupo = grupoSelect.value; render(); });
+
+const unidadeSelect = document.getElementById("unidadeSelect");
+unidades.forEach(u=>{
+  const opt = document.createElement("option");
+  opt.value = u; opt.textContent = u;
+  unidadeSelect.appendChild(opt);
+});
+unidadeSelect.addEventListener("change", ()=>{ state.unidade = unidadeSelect.value; render(); });
+
+document.addEventListener("click", (ev)=>{
+  const btn = ev.target.closest(".chip");
+  if(!btn) return;
+  const key = btn.dataset.key;
+  const val = btn.dataset.val;
+  state[key] = (state[key] === val) ? null : val;
+  render();
+});
+
+document.getElementById("moreBtn").addEventListener("click", ()=>{
+  document.getElementById("advancedPanel").classList.toggle("open");
+});
+
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  state = { faixa:null, prof:null, momento:null, grupo:"", municipio:null, horario:null, unidade:"" };
+  grupoSelect.value = "";
+  unidadeSelect.value = "";
+  render();
+});
+
+function fmtDateHeading(dateStr){
+  const d = new Date(dateStr + "T00:00:00");
+  const weekday = d.toLocaleDateString('pt-BR', { weekday:'long' });
+  const day = d.getDate();
+  const month = d.toLocaleDateString('pt-BR', { month:'long' });
+  return { heading: `${day} de ${month}`, sub: weekday };
+}
+
+function todayISO(){
+  return new Date().toISOString().slice(0,10);
+}
+
+function addDays(dateStr, n){
+  const d = new Date(dateStr + "T00:00:00");
+  d.setDate(d.getDate()+n);
+  return d.toISOString().slice(0,10);
+}
+
+function render(){
+  document.querySelectorAll(".chip").forEach(btn=>{
+    const key = btn.dataset.key, val = btn.dataset.val;
+    btn.classList.toggle("active", state[key] === val);
+  });
+
+  let filtered = EVENTS.filter(e=>{
+    if(state.faixa && e.faixa !== state.faixa) return false;
+    if(state.prof && e.profissional !== state.prof) return false;
+    if(state.momento && e.momento !== state.momento) return false;
+    if(state.grupo && e.grupo !== state.grupo) return false;
+    if(state.municipio && e.municipio !== state.municipio) return false;
+    if(state.horario && e.horario !== state.horario) return false;
+    if(state.unidade && !(e.unidades||[]).includes(state.unidade)) return false;
+    return true;
+  });
+
+  document.getElementById("stats").innerHTML = `
+    <div class="stat"><div class="n">${filtered.length}</div><div class="l">encontros</div></div>
+    <div class="stat"><div class="n">${grupos.length}</div><div class="l">grupos</div></div>
+    <div class="stat"><div class="n">${profissionais.length}</div><div class="l">profissionais</div></div>
+  `;
+
+  const timeline = document.getElementById("timeline");
+
+  if(filtered.length === 0){
+    timeline.innerHTML = `<div class="empty-state"><div class="big">Nenhum encontro com esse filtro</div>Tente limpar os filtros para ver todos os encontros.</div>`;
+    return;
+  }
+
+  const byDate = {};
+  filtered.forEach(e=>{
+    if(!byDate[e.data]) byDate[e.data] = [];
+    byDate[e.data].push(e);
+  });
+  const dates = Object.keys(byDate).sort();
+  const today = todayISO();
+
+  timeline.innerHTML = dates.map(date=>{
+    const {heading, sub} = fmtDateHeading(date);
+    const isSoon = date >= today && date <= addDays(today, 7);
+    const dayEvents = byDate[date].slice().sort((a,b)=> (a.horario||'').localeCompare(b.horario||''));
+    const cards = dayEvents.map(e=>{
+      const unidadesTxt = (e.unidades && e.unidades.length) ? e.unidades.join(', ') : '';
+      return `
+      <div class="card">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge ${faixaClass[e.faixa]}">${e.grupo} · ${e.faixa}</span>
+            <span class="badge b-horario">${e.horario || '--:--'}</span>
+          </div>
+          <span class="momento-tag ${momentoClass(e.momento)}">${e.momento}</span>
+        </div>
+        <p class="tema">${e.tema || 'Tema a confirmar'}</p>
+        <p class="meta-row"><span>${e.municipio || ''}</span>${unidadesTxt ? ' · ' + unidadesTxt : ''}</p>
+        <div class="card-bottom">
+          <span class="prof">${e.profissional}</span>
+          <a class="join-btn" href="${e.link}" target="_blank" rel="noopener">Entrar na sala &#8599;</a>
+        </div>
+      </div>
+    `;
+    }).join("");
+    return `
+      <div class="day-group">
+        <div class="day-marker ${isSoon ? 'today-week' : ''}"></div>
+        <h3 class="day-heading">${heading}</h3>
+        <div class="day-sub">${sub}</div>
+        ${cards}
+      </div>
+    `;
+  }).join("");
+}
+
+render();
+</script>
+</body>
+</html>
